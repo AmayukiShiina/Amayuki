@@ -1303,3 +1303,5 @@ body {
     }
 
 }
+
+.mobile-heading, #portrait, .scroll-link { display: none; }

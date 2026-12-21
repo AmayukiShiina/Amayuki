@@ -1,0 +1,49 @@
+{
+    "Version": 3,
+    "FileReferences": {
+        "Moc": "Shiina.moc3",
+        "Textures": [
+            "mobile/texture_0.webp",
+            "mobile/texture_1.webp",
+            "mobile/texture_2.webp"
+        ],
+        "Physics": "Shiina.physics3.json",
+        "DisplayInfo": "Shiina.cdi3.json",
+        "Motions": {
+            "ToAngel": [
+                {
+                    "File": "Black to White.motion3.json",
+                    "FadeInTime": 0,
+                    "FadeOutTime": 0
+                }
+            ],
+            "ToDemon": [
+                {
+                    "File": "White to Black.motion3.json",
+                    "FadeInTime": 0,
+                    "FadeOutTime": 0
+                }
+            ],
+            "Idle": [
+                {
+                    "File": "Idle.motion3.json"
+                }
+            ]
+        }
+    },
+    "Groups": [
+        {
+            "Target": "Parameter",
+            "Name": "EyeBlink",
+            "Ids": [
+                "ParamEyeLOpen",
+                "ParamEyeROpen"
+            ]
+        },
+        {
+            "Target": "Parameter",
+            "Name": "LipSync",
+            "Ids": []
+        }
+    ]
+}

@@ -10,35 +10,16 @@
 
     <title>天雪夕納 | Official Website</title>
 
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script async src="https://cdn.tailwindcss.com"></script>
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
 
     
-    <link rel="stylesheet" href="./css/style.css?v=20260920-2">
+    <link rel="stylesheet" href="./css/style.css?v=20261221-2">
 
-    <!-- Live2D Cubism -->
-    <script src="https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js"></script>
-
-    <script src="https://cdn.jsdelivr.net/gh/dylanNew/live2d/webgl/Live2D/lib/live2d.min.js"></script>
-
-    <!-- PIXI -->
-    <script src="https://cdn.jsdelivr.net/npm/pixi.js@6.5.2/dist/browser/pixi.min.js"></script>
-
-    <!-- PIXI Live2D -->
-    <script src="https://cdn.jsdelivr.net/npm/pixi-live2d-display/dist/index.min.js"></script>
-
-    <!-- Mobile Redirect -->
-    <script>
-        if (
-            /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i
-                .test(navigator.userAgent)
-        ) {
-            window.location.href = "mobile.html";
-        }
-    </script>
-
+    <link rel="stylesheet" href="./css/style-mobile.css?v=20261221-2"
+          media="(max-width: 1024px), (hover: none) and (pointer: coarse)">
 </head>
 
 <body>
@@ -46,7 +27,7 @@
     <main class="stage" id="mainStage">
 
         <!-- 背景文字 -->
-        <div class="bg-title" id="bgTitle">
+        <div aria-hidden="true" class="bg-title" id="bgTitle">
             天雪
         </div>
 
@@ -165,12 +146,18 @@
         <div class="model-wrap">
 
             <canvas id="canvas"></canvas>
+            <header class="mobile-heading" tabindex="-1">
+                <h1 id="mobileName">天雪</h1>
+                <span>AMAYUKI SHIINA</span>
+            </header>
+            <img id="portrait" alt="" fetchpriority="high">
+            <button class="scroll-link" type="button" aria-controls="controls">角色切換與社群 <span aria-hidden="true">↓</span></button>
 
         </div>
 
 
         <!-- 右側 UI -->
-        <aside class="right-panel">
+        <aside class="right-panel" id="controls">
 
             <!-- 角色切換 -->
             <section class="character-switch">
@@ -387,7 +374,7 @@
 
     </main>
 
-    <script src="./js/main.js?v=20260920-10"></script>
+    <script src="./js/main.js?v=20261221-2"></script>
 
 </body>
 

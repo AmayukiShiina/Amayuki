@@ -38,6 +38,7 @@ const config = {
     angel: {
 
         name: "天雪",
+        portrait: "Image/Angel.webp",
 
         birth: "09 / 21",
 
@@ -77,6 +78,7 @@ const config = {
     demon: {
 
         name: "夕納",
+        portrait: "Image/Demon.webp",
 
         birth: "09 / 21",
 
@@ -190,6 +192,7 @@ function updateMode(mode) {
 
     const content = {
 
+        mobileName: data.name,
         bgTitle: data.name,
 
         nameDisplay: data.name,
@@ -246,6 +249,9 @@ function updateMode(mode) {
 
     /* ---------- Character Cards ---------- */
 
+    if (mobileLayout.matches) {
+        document.getElementById("portrait").src = data.portrait;
+    }
     updateCharacterCards(mode);
 
 }
@@ -378,6 +384,41 @@ async function switchCharacter(targetMode) {
     if (targetMode === currentMode) return;
 
     
+    /* =====================================
+       1. 立即切換網站背景及內容
+    ===================================== */
+
+    currentMode = targetMode;
+
+    updateMode(targetMode);
+
+    console.log("網站主題已切換:", targetMode);
+
+
+    /* =====================================
+       2. 檢查 Live2D
+    ===================================== */
+
+    if (mobileLayout.matches) {
+        document.querySelector(".mobile-heading").focus({ preventScroll: true });
+        window.scrollTo(0, 0);
+    }
+
+    if (!modelReady || !window.myModel) {
+
+        console.warn(
+            "Live2D 尚未載入，網站主題已正常切換"
+        );
+
+        return;
+
+    }
+
+
+    await playTransformation(targetMode);
+}
+
+async function playTransformation(targetMode) {
     /* =========================================
     清除 Live2D 變身特效
     ========================================= */
@@ -394,32 +435,6 @@ async function switchCharacter(targetMode) {
         core.setParameterValueById("toggle_22", -10);
 
         console.log("Live2D 變身特效已清除");
-
-    }
-
-
-    /* =====================================
-       1. 立即切換網站背景及內容
-    ===================================== */
-
-    currentMode = targetMode;
-
-    updateMode(targetMode);
-
-    console.log("網站主題已切換:", targetMode);
-
-
-    /* =====================================
-       2. 檢查 Live2D
-    ===================================== */
-
-    if (!modelReady || !window.myModel) {
-
-        console.warn(
-            "Live2D 尚未載入，網站主題已正常切換"
-        );
-
-        return;
 
     }
 
@@ -703,6 +718,8 @@ async function PixiLive() {
 
     /* ---------- PIXI Application ---------- */
 
+    const mobile = mobileLayout.matches;
+    const portrait = document.getElementById("portrait");
     const app =
         new PIXI.Application({
 
@@ -710,7 +727,8 @@ async function PixiLive() {
 
             autoStart: true,
 
-            resizeTo: window,
+            resizeTo: mobile ? portrait : window,
+            resolution: mobile ? Math.min(window.devicePixelRatio, 2) : 1,
 
             transparent: true,
 
@@ -730,7 +748,7 @@ async function PixiLive() {
 
         const model =
             await PIXI.live2d.Live2DModel.from(
-                cubism4Model,
+                mobile ? "Model/Shiina/Shiina.mobile.model3.json" : cubism4Model,
                 {
 
                     autoInteract: false,
@@ -756,41 +774,39 @@ async function PixiLive() {
         model.autoInteract = false;
 
 
-        /* ---------- Model Scale ---------- */
+        model.anchor.set(0.5, 0.5);
 
-        model.scale.set(
-            MODEL_SCALE
-        );
-
-
-        /* ---------- Anchor ---------- */
-
-        model.anchor.set(
-            0.5,
-            0.5
-        );
-
-
-        /* ---------- Position ---------- */
-
-        const updatePosition = () => {
-
-            model.x = app.screen.width * 0.5;
-
-            // 數值越小，人物越往上
-            model.y = app.screen.height * 0.25;
-
-        };
-
-
-        updatePosition();
-
-
-        window.addEventListener(
-            "resize",
-            updatePosition
-        );
-
+        if (mobile) {
+            // Shiina's wings span 74% of the artboard. The body is below its centre.
+            const fitPortrait = () => {
+                const width = portrait.clientWidth;
+                const height = portrait.clientHeight;
+                if (!width || !height) return;
+                app.renderer.resize(width, height);
+                const size = Math.min(width / 0.77, height);
+                model.scale.set(size / model.internalModel.height);
+                model.position.set(width / 2, height / 2 - size * 0.35);
+            };
+            fitPortrait();
+            new ResizeObserver(fitPortrait).observe(portrait);
+            app.ticker.maxFPS = 30;
+            app.render();
+            canvasElement.classList.add("ready");
+            canvasElement.addEventListener("webglcontextlost", () => {
+                canvasElement.classList.remove("ready");
+            });
+            canvasElement.addEventListener("webglcontextrestored", () => {
+                canvasElement.classList.add("ready");
+            });
+        } else {
+            model.scale.set(MODEL_SCALE);
+            const updatePosition = () => {
+                model.x = app.screen.width * 0.5;
+                model.y = app.screen.height * 0.25;
+            };
+            updatePosition();
+            window.addEventListener("resize", updatePosition);
+        }
 
         /* ---------- Motion Manager ---------- */
 
@@ -831,6 +847,10 @@ async function PixiLive() {
         /* ---------- Model Ready ---------- */
 
         modelReady = true;
+        // The visitor may have switched identities during loading.
+        if (mobile && currentMode !== INITIAL_MODE) {
+            await playTransformation(currentMode);
+        }
 
 
         console.log(
@@ -856,6 +876,28 @@ async function PixiLive() {
    11. INITIALIZE WEBSITE
 ========================================= */
 
+const mobileLayout = matchMedia(
+    document.querySelector('link[href*="style-mobile.css"]').media
+);
+
+async function loadLive2D() {
+    for (const src of [
+        "https://cubism.live2d.com/sdk-web/cubismcore/live2dcubismcore.min.js",
+        "https://cdn.jsdelivr.net/gh/dylanNew/live2d/webgl/Live2D/lib/live2d.min.js",
+        "https://cdn.jsdelivr.net/npm/pixi.js@6.5.2/dist/browser/pixi.min.js",
+        "https://cdn.jsdelivr.net/npm/pixi-live2d-display/dist/index.min.js"
+    ]) {
+        await new Promise((resolve, reject) => {
+            const script = document.createElement("script");
+            script.src = src;
+            script.onload = resolve;
+            script.onerror = reject;
+            document.head.append(script);
+        });
+    }
+    await PixiLive();
+}
+
 function initWebsite() {
 
     /* ---------- Initial Theme ---------- */
@@ -868,11 +910,16 @@ function initWebsite() {
     /* ---------- Character Cards ---------- */
 
     initCharacterCards();
+    document.querySelector(".scroll-link").addEventListener("click", () => {
+        document.getElementById("characterToggle").focus({ preventScroll: true });
+        document.getElementById("controls").scrollIntoView();
+    });
 
 
     /* ---------- Live2D ---------- */
 
-    PixiLive();
+    loadLive2D().catch(error => console.error("Live2D 載入失敗", error));
+    mobileLayout.addEventListener("change", () => location.reload());
 
 }
 

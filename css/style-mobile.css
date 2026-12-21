@@ -1,34 +1,154 @@
-/* 讓頁面可以垂直滾動 */
-body, html {
-    overflow-y: auto !important;
+html, body {
     height: auto;
+    overflow: visible;
 }
 
-.mobile-stage {
-    display: flex;
+.stage {
+    --ink: var(--angel-theme);
+    height: auto;
     flex-direction: column;
-    min-height: 100vh;
-    transition: background 0.8s ease;
+    justify-content: flex-start;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    color: var(--ink);
 }
 
-.section-model {
-    height: 60vh; /* 給 Live2D 一個視覺區塊 */
-    width: 100%;
+.stage.is-demon { --ink: #fecaca; }
+.bg-title { top: 28vh; font-size: 46vw; }
+#canvas, #portrait {
+    grid-area: 2 / 1;
+    min-width: 0;
+    min-height: 0;
 }
 
-.ui-overlay {
-    position: fixed;
-    top: 0;
+#canvas {
+    visibility: hidden;
+    touch-action: pan-y;
+}
+
+#canvas.ready { visibility: visible; }
+#canvas.ready ~ #portrait { visibility: hidden; }
+
+.model-wrap {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    justify-items: center;
+    gap: 12px;
     width: 100%;
-    height: 80px;
-    z-index: 1000;
+    height: 100vh;
+    height: 100svh;
+    padding: 20px 12px 14px;
+    pointer-events: auto;
+}
+
+.mobile-heading {
+    display: block;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: .26em;
+    font-weight: 700;
+}
+
+.mobile-heading h1 {
+    margin: 0 0 4px;
+    font: 900 2rem/1.2 serif;
+    letter-spacing: .15em;
+}
+
+#portrait {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 12px rgb(0 30 65 / 15%));
+}
+
+.scroll-link {
     display: flex;
-    justify-content: space-between;
-    padding: 20px;
-    pointer-events: none; /* 讓中間可以穿透點擊 */
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 30px;
+    background: rgb(255 255 255 / 32%);
+    border: 1px solid rgb(255 255 255 / 60%);
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: .08em;
 }
 
-.mode-toggle, .menu-trigger {
-    pointer-events: auto; /* 按鈕要能點 */
-    /* ... 按鈕樣式 ... */
+.is-demon .scroll-link { background: #450a0a; }
+.scroll-link span { font-size: 20px; }
+
+.menu-trigger, .close-portal {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 48px;
+    height: 48px;
+    font-size: 24px;
+    opacity: 1;
 }
+
+.menu-trigger i, .close-portal i { display: none; }
+.menu-trigger::before { content: "☰"; }
+.close-portal::before { content: "×"; }
+.nav-item { font-size: 2rem; margin: 12px; }
+html:has(.portal.active) { overflow: hidden; }
+
+.right-panel, .info-card-container {
+    position: relative;
+    inset: auto;
+    width: min(90%, 460px);
+    padding-top: 24px;
+}
+
+.right-panel { gap: 24px; }
+.character-option, .social-link { min-height: 66px; }
+.social-link > div { display: flex; gap: 16px; align-items: center; }
+.social-header, .switch-heading-text, .info-label, .card-subtitle, .link-category {
+    opacity: .9;
+    font-size: 12px;
+}
+
+/* Both faces are readable without hovering. */
+.info-card-container { order: 1; }
+.info-card-inner, .info-card-container:hover .info-card-inner {
+    width: 100%;
+    height: auto;
+    transform: none;
+    cursor: auto;
+}
+
+.card-face {
+    position: relative;
+    transform: none;
+    border-radius: 24px;
+    padding: 24px;
+}
+
+.card-back { margin-top: 16px; }
+.card-face :is(h2,h3,p) { margin: 0 0 12px; }
+.card-bio { min-height: 0; }
+.info-row { margin-top: 12px; align-items: center; }
+#aboutTitle { font-size: 22px; }
+#aboutContent { line-height: 1.7; }
+
+@media (orientation: landscape) and (max-height: 540px) {
+    .model-wrap { padding: 10px; grid-template-rows: 1fr; }
+    #canvas, #portrait { grid-row: 1; }
+    .mobile-heading, .scroll-link { position: absolute; left: 16px; }
+    .mobile-heading { top: 20px; }
+    .scroll-link { bottom: 16px; font-size: 12px; padding: 0 10px; }
+}
+
+.character-option-icon i, .character-option-arrow i { display: none; }
+.demon-icon::before { content: "☾"; }
+.angel-icon::before { content: "❄"; }
+.character-option-arrow::before { content: "→"; }
+.character-option-icon { font-size: 22px; }
+.link-arrow, .character-option-subtitle { opacity: .85; }
